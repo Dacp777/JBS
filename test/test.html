@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JBS Colombia</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:        #f5f4f0;
+  --white:     #ffffff;
+  --ink:       #1a1a2e;
+  --ink-soft:  #4a4a6a;
+  --ink-muted: #9090aa;
+  --border:    #e2e0d8;
+  --accent:    #5b4fff;
+  --accent-lt: #ede9ff;
+  --accent2:   #ff6b6b;
+  --green:     #00c48c;
+  --yellow:    #ffb800;
+  --radius:    14px;
+  --shadow:    0 2px 16px rgba(0,0,0,.07);
+  --tr:        0.3s cubic-bezier(.4,0,.2,1);
+}
+
+html, body {
+  min-height: 100%; background: var(--bg);
+  font-family: 'Sora', sans-serif; color: var(--ink);
+  font-size: 15px; line-height: 1.65;
+}
+
+/* ── LAYOUT ── */
+.page {
+  display: none; min-height: 100vh;
+  animation: fadeIn .4s ease both;
+}
+.page.active { display: flex; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(16px);} to{opacity:1;transform:translateY(0);} }
+
+/* ── WELCOME / DATOS ── */
+#page-welcome {
+  flex-direction: column; align-items: center; justify-content: center;
+  padding: 40px 20px;
+  background: linear-gradient(145deg, #1a1a2e 0%, #2d2b6b 100%);
+  position: relative; overflow: hidden;
+}
+#page-welcome::before {
+  content:''; position:absolute; width:500px; height:500px; border-radius:50%;
+  background: radial-gradient(circle, rgba(91,79,255,.25) 0%, transparent 70%);
+  top:-150px; right:-100px; pointer-events:none;
+}
+#page-welcome::after {
+  content:''; position:absolute; width:400px; height:400px; border-radius:50%;
+  background: radial-gradient(circle, rgba(0,196,140,.15) 0%, transparent 70%);
+  bottom:-120px; left:-80px; pointer-events:none;
+}
+
+.welcome-card {
+  background: rgba(255,255,255,.06); backdrop-filter: blur(12px);
+  border: 1px solid rgba(255,255,255,.12); border-radius: 24px;
+  padding: 48px 40px; width: 100%; max-width: 500px;
+  position: relative; z-index: 1;
+}
+
+.brand-tag {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(91,79,255,.25); border: 1px solid rgba(91,79,255,.4);
+  color: #a89fff; font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; letter-spacing: .1em; text-transform: uppercase;
+  padding: 5px 12px; border-radius: 100px; margin-bottom: 24px;
+}
+.brand-dot { width: 6px; height: 6px; border-radius: 50%; background: #a89fff; animation: blink 2s infinite; }
+@keyframes blink { 0%,100%{opacity:1;} 50%{opacity:.3;} }
+
+.welcome-title {
+  font-size: clamp(26px, 5vw, 36px); font-weight: 700;
+  color: #fff; line-height: 1.15; margin-bottom: 10px;
+}
+.welcome-title span { color: #47f055; }
+.welcome-sub { color: rgba(255,255,255,.5); font-size: 14px; margin-bottom: 36px; }
+
+.form-stack { display: flex; flex-direction: column; gap: 16px; }
+
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label {
+  font-size: 12px; font-weight: 600; letter-spacing: .06em;
+  text-transform: uppercase; color: rgba(255,255,255,.5);
+}
+.field input {
+  background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.15);
+  border-radius: 10px; color: #fff; font-family: 'Sora', sans-serif;
+  font-size: 15px; padding: 13px 16px; outline: none;
+  transition: border-color .2s, box-shadow .2s; width: 100%;
+}
+.field input::placeholder { color: rgba(255,255,255,.25); }
+.field input:focus { border-color: #a89fff; box-shadow: 0 0 0 3px rgba(91,79,255,.2); }
+.field .err { color: #ff8080; font-size: 12px; display: none; }
+
+.btn-start {
+  width: 100%; padding: 15px; margin-top: 8px;
+  background: linear-gradient(135deg, #060144, #240250);
+  border: none; border-radius: 12px; color: #fff;
+  font-family: 'Sora', sans-serif; font-size: 16px; font-weight: 600;
+  cursor: pointer; transition: var(--tr);
+}
+.btn-start:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(91,79,255,.4); }
+.btn-start:disabled { opacity: .5; cursor: not-allowed; transform: none; box-shadow: none; }
+
+.privacy { color: rgba(255,255,255,.3); font-size: 12px; text-align: center; margin-top: 14px; }
+
+/* ── TEST LAYOUT ── */
+#page-test {
+  flex-direction: row; align-items: stretch;
+}
+
+.test-sidebar {
+  width: 260px; flex-shrink: 0;
+  background: var(--ink); padding: 36px 24px;
+  display: flex; flex-direction: column; gap: 32px;
+  position: sticky; top: 0; height: 100vh; overflow-y: auto;
+}
+@media(max-width: 720px) { .test-sidebar { display: none; } }
+
+.sidebar-brand {
+  font-family: 'JetBrains Mono', monospace; font-size: 13px;
+  color: rgba(255,255,255,.4); letter-spacing: .08em;
+}
+
+.sidebar-user { display: flex; flex-direction: column; gap: 4px; }
+.sidebar-name { font-size: 15px; font-weight: 600; color: #fff; }
+.sidebar-cedula { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: rgba(255,255,255,.35); }
+
+.sidebar-progress { display: flex; flex-direction: column; gap: 10px; }
+.sidebar-progress-label { font-size: 12px; color: rgba(255,255,255,.4); }
+.progress-bar-wrap { background: rgba(255,255,255,.08); border-radius: 100px; height: 6px; overflow: hidden; }
+.progress-bar-fill { height: 100%; background: linear-gradient(90deg, #5b4fff, #a259ff); border-radius: 100px; transition: width .5s ease; }
+.progress-pct { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #a89fff; }
+
+.section-nav { display: flex; flex-direction: column; gap: 6px; }
+.section-nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 10px; border-radius: 8px;
+  font-size: 13px; color: rgba(255,255,255,.35);
+  transition: var(--tr);
+}
+.section-nav-item.active { background: rgba(91,79,255,.2); color: #a89fff; }
+.section-nav-item.done { color: rgba(255,255,255,.5); }
+.section-nav-item.done::before { content: '✓'; color: var(--green); font-size: 11px; }
+.section-nav-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: rgba(255,255,255,.15); flex-shrink: 0; transition: var(--tr);
+}
+.section-nav-item.active .section-nav-dot { background: #a89fff; box-shadow: 0 0 8px rgba(168,159,255,.6); }
+.section-nav-item.done .section-nav-dot { background: var(--green); }
+
+/* ── TEST MAIN ── */
+.test-main {
+  flex: 1; padding: 40px 32px 80px;
+  display: flex; flex-direction: column; gap: 0;
+  overflow-y: auto;
+}
+@media(max-width: 720px) { .test-main { padding: 24px 16px 60px; } }
+
+/* Section */
+.test-section { display: none; flex-direction: column; gap: 28px; animation: fadeIn .35s ease both; }
+.test-section.active { display: flex; }
+
+.section-header { display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px; }
+.section-tag {
+  font-family: 'JetBrains Mono', monospace; font-size: 11px;
+  letter-spacing: .12em; text-transform: uppercase; color: var(--accent);
+}
+.section-title { font-size: clamp(20px, 3vw, 26px); font-weight: 700; color: var(--ink); line-height: 1.2; }
+.section-desc { font-size: 13px; color: var(--ink-muted); }
+
+/* ── PREGUNTA SCALE ── */
+.question-card {
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 22px 24px;
+  display: flex; flex-direction: column; gap: 14px;
+  box-shadow: var(--shadow); transition: border-color .2s;
+}
+.question-card.answered { border-color: var(--accent); }
+
+.q-header { display: flex; align-items: flex-start; gap: 12px; }
+.q-num {
+  width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+  background: var(--accent-lt); color: var(--accent);
+  font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500;
+  display: flex; align-items: center; justify-content: center;
+}
+.q-text { font-size: 14px; font-weight: 500; color: var(--ink); line-height: 1.5; padding-top: 3px; }
+
+/* Scale POCO / MEDIO / MUCHO */
+.scale-options { display: flex; gap: 8px; }
+.scale-btn {
+  flex: 1; padding: 10px 6px; border-radius: 10px;
+  border: 1.5px solid var(--border); background: var(--bg);
+  font-family: 'Sora', sans-serif; font-size: 13px; font-weight: 500;
+  color: var(--ink-muted); cursor: pointer; text-align: center;
+  transition: var(--tr); user-select: none;
+}
+.scale-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-lt); }
+.scale-btn.poco.selected   { background: #fff0f0; border-color: var(--accent2); color: var(--accent2); }
+.scale-btn.medio.selected  { background: #fffbe6; border-color: var(--yellow); color: #b38000; }
+.scale-btn.mucho.selected  { background: #e6fff7; border-color: var(--green); color: #007a57; }
+
+.scale-bar { display: flex; height: 3px; border-radius: 100px; background: var(--border); overflow: hidden; margin-top: 2px; }
+.scale-fill { height: 100%; border-radius: 100px; transition: width .3s, background .3s; width: 0%; }
+
+/* ── PREGUNTA SITUACIONAL ── */
+.situation-card {
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: var(--radius); overflow: hidden;
+  box-shadow: var(--shadow); transition: border-color .2s;
+}
+.situation-card.answered { border-color: var(--accent); }
+
+.situation-header {
+  background: linear-gradient(135deg, var(--ink) 0%, #2d2b6b 100%);
+  padding: 20px 24px; display: flex; align-items: flex-start; gap: 14px;
+}
+.situation-num {
+  font-family: 'JetBrains Mono', monospace; font-size: 11px;
+  color: rgba(255,255,255,.4); flex-shrink: 0; padding-top: 2px;
+  letter-spacing: .08em; text-transform: uppercase;
+}
+.situation-text { font-size: 14px; color: rgba(255,255,255,.85); line-height: 1.55; }
+
+.situation-options { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.option-btn {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 14px 16px; border-radius: 10px;
+  border: 1.5px solid var(--border); background: var(--bg);
+  cursor: pointer; text-align: left; transition: var(--tr);
+  font-family: 'Sora', sans-serif;
+}
+.option-btn:hover { border-color: var(--accent); background: var(--accent-lt); }
+.option-btn.selected { border-color: var(--accent); background: var(--accent-lt); }
+
+.option-letter {
+  width: 26px; height: 26px; border-radius: 6px; flex-shrink: 0;
+  background: var(--border); color: var(--ink-muted);
+  font-size: 12px; font-weight: 700; display: flex;
+  align-items: center; justify-content: center; transition: var(--tr);
+}
+.option-btn.selected .option-letter { background: var(--accent); color: #fff; }
+.option-text { font-size: 13px; color: var(--ink-soft); line-height: 1.5; padding-top: 3px; }
+.option-btn.selected .option-text { color: var(--ink); }
+
+/* ── NAVIGATION ── */
+.section-footer {
+  display: flex; justify-content: flex-end; align-items: center;
+  gap: 14px; margin-top: 8px; padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+.btn-prev {
+  padding: 12px 24px; border-radius: 100px;
+  border: 1.5px solid var(--border); background: transparent;
+  color: var(--ink-muted); font-family: 'Sora', sans-serif;
+  font-size: 14px; cursor: pointer; transition: var(--tr);
+}
+.btn-prev:hover { border-color: var(--ink-soft); color: var(--ink); }
+.btn-next-sec {
+  padding: 12px 28px; border-radius: 100px;
+  background: var(--accent); border: none; color: #fff;
+  font-family: 'Sora', sans-serif; font-size: 14px; font-weight: 600;
+  cursor: pointer; transition: var(--tr); display: flex; align-items: center; gap: 8px;
+}
+.btn-next-sec:hover { background: #4a3eee; transform: translateY(-1px); box-shadow: 0 6px 20px rgba(91,79,255,.35); }
+.btn-next-sec:disabled { opacity: .4; cursor: not-allowed; transform: none; box-shadow: none; }
+
+.unanswered-hint { font-size: 12px; color: var(--accent2); display: none; }
+
+/* ── FINAL SCREEN ── */
+#page-final {
+  flex-direction: column; align-items: center; justify-content: center;
+  padding: 60px 24px; text-align: center; gap: 20px;
+  background: linear-gradient(145deg, #1a1a2e 0%, #2d2b6b 100%);
+}
+.final-icon { font-size: 72px; animation: pop .5s cubic-bezier(.34,1.56,.64,1); }
+@keyframes pop { from{transform:scale(.3);opacity:0;} to{transform:scale(1);opacity:1;} }
+.final-title {
+  font-size: clamp(28px,5vw,44px); font-weight: 700; color: #fff; line-height: 1.1;
+}
+.final-title span {
+  background: linear-gradient(135deg,#a89fff,#5b4fff);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+}
+.final-sub { color: rgba(255,255,255,.45); max-width: 400px; font-size: 15px; }
+.final-card {
+  background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1);
+  border-radius: 16px; padding: 20px 28px; display: flex; flex-direction: column; gap: 6px;
+}
+.final-card-name { font-size: 18px; font-weight: 600; color: #fff; }
+.final-card-detail { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: rgba(255,255,255,.35); }
+.final-note { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: rgba(255,255,255,.25); }
+
+/* ── LOADING OVERLAY ── */
+#loadingOverlay {
+  display: none; position: fixed; inset: 0; z-index: 999;
+  background: rgba(26,26,46,.7); backdrop-filter: blur(4px);
+  align-items: center; justify-content: center;
+  flex-direction: column; gap: 16px;
+}
+#loadingOverlay.active { display: flex; }
+.spinner {
+  width: 40px; height: 40px; border-radius: 50%;
+  border: 3px solid rgba(255,255,255,.15);
+  border-top-color: #a89fff;
+  animation: spin .8s linear infinite;
+}
+@keyframes spin { to{ transform:rotate(360deg); } }
+.loading-text { color: rgba(255,255,255,.5); font-size: 14px; }
+
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<!-- ══════════ LOADING ══════════ -->
+<div id="loadingOverlay">
+  <div class="spinner"></div>
+  <div class="loading-text">Guardando datos...</div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PAGE 1 — DATOS INICIALES
+══════════════════════════════════════════ -->
+<div id="page-welcome" class="page active">
+  <div class="welcome-card">
+    <div class="brand-tag"><div class="brand-dot"></div> JBS Colombia</div>
+    <h1 class="welcome-title">Prueba de<br><span>selección y aptitud.</span></h1>
+    <p class="welcome-sub">Completa tus datos para comenzar. El proceso toma aprox. 10 minutos.</p>
+
+    <div class="form-stack">
+      <div class="field">
+        <label>Nombre completo</label>
+        <input type="text" id="inpNombre" placeholder="Nombres y apellidos" autocomplete="name">
+        <span class="err" id="errNombre">Campo obligatorio.</span>
+      </div>
+      <div class="field">
+        <label>Número de cédula</label>
+        <input type="text" id="inpCedula" placeholder="Solo números" inputmode="numeric" pattern="\d{5,12}">
+        <span class="err" id="errCedula">Ingresa entre 5 y 12 dígitos numéricos.</span>
+      </div>
+      <div class="field">
+        <label>Edad</label>
+        <input type="number" id="inpEdad" placeholder="Ej: 22" min="14" max="99" inputmode="numeric">
+        <span class="err" id="errEdad">Ingresa una edad entre 14 y 99 años.</span>
+      </div>
+      <button class="btn-start" id="btnStart" onclick="submitDatos()">Comenzar test →</button>
+    </div>
+    <p class="privacy">🔒 Tus datos se guardan de forma segura.</p>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PAGE 2 — TEST
+══════════════════════════════════════════ -->
+<div id="page-test" class="page">
+
+  <!-- Sidebar -->
+  <aside class="test-sidebar">
+    <div class="sidebar-brand">// Test Vocacional</div>
+    <div class="sidebar-user">
+      <div class="sidebar-name" id="sideNombre">—</div>
+      <div class="sidebar-cedula" id="sideCedula">—</div>
+    </div>
+    <div class="sidebar-progress">
+      <div class="sidebar-progress-label">Progreso general</div>
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progressFill" style="width:0%"></div></div>
+      <div class="progress-pct" id="progressPct">0%</div>
+    </div>
+    <nav class="section-nav" id="sectionNav"></nav>
+  </aside>
+
+  <!-- Main -->
+  <main class="test-main" id="testMain"></main>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PAGE 3 — FINAL
+══════════════════════════════════════════ -->
+<div id="page-final" class="page">
+  <div class="final-icon">
+    <img src="https://www.jbscolombia.com/assets/img/logo.png" 
+         alt="Logo JBS Colombia"
+         style="height:72px; width:auto; border-radius:12px; padding:10px; background:#fff; box-shadow:0 4px 20px rgba(0,0,0,.2);">
+  </div>
+  <h2 class="final-title">¡Test<br><span>completado!</span></h2>
+  <p class="final-sub">Has finalizado todas las preguntas. Gracias por tu participación.</p>
+  <div class="final-card">
+    <div class="final-card-name" id="finalNombre">—</div>
+    <div class="final-card-detail" id="finalDetalle">—</div>
+  </div>
+  <p class="final-note">Tus respuestas han sido registradas.</p>
+  <p class="final-sub">Ya puedes cerrar esta ventana.</p>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════
+//  PREGUNTAS
+// ══════════════════════════════════════════════════════
+const SCALE_QS = [
+  "¿Consideras que tienes facilidad para hablar con los demás?",
+  "¿Podrías fácilmente llevar un registro detallado de productos, por ejemplo, un inventario o productos facturados en caja registradora?",
+  "¿Te gusta trabajar con números y datos?",
+  "¿Se te facilita tomar decisiones basadas en datos?",
+  "¿Se te facilita resolver problemas complejos que implican mucho análisis?",
+  "¿Se te facilita escuchar a los demás?",
+  "¿Te sientes cómodo siguiendo instrucciones para hacer actividades operativas?",
+  "¿Te imaginas trabajando frente a un computador?",
+  "¿Se te facilitaría hacer oficios que impliquen esfuerzo físico como levantar cargas?",
+  "¿Te sientes cómodo asumiendo grandes responsabilidades?",
+  "¿Te gustan las actividades laborales que implican pensar todo el tiempo?",
+  "¿Te gustan los temas de salud, bienestar o belleza como trabajo?",
+  "¿Se te facilita traducir ideas complejas en esquemas visuales o dibujos?",
+  "¿Se te facilita adaptarte a las normas o estándares?",
+  "¿Se te facilitan los temas financieros y contables?",
+  "¿Consideras que se te facilita usar programas de computación especiales como Excel, editores de video, programas de dibujo, etc.?",
+  "¿Tienes facilidad para enseñar a los demás?",
+  "¿Se te facilita hacer labores manuales como ensamblar cosas?",
+  "¿Sientes que aprendes con facilidad el uso de máquinas o dispositivos?",
+  "¿Te visualizas tomando decisiones importantes para la empresa en la que trabajes?"
+];
+
+const SITUATION_QS = [
+  {
+    num: 21,
+    text: "Te das cuenta de que dos miembros de tu equipo han tenido un malentendido respecto a la división de tareas en un proyecto importante, lo que está retrasando el cronograma. Tú no eres el supervisor directo, pero el retraso te afecta. ¿Qué haces?",
+    options: [
+      "Informas inmediatamente al supervisor para que él tome las medidas disciplinarias correspondientes y asigne las tareas de nuevo.",
+      "Te reúnes de manera informal con ambos compañeros para escuchar sus versiones y facilitar una solución que permita retomar el trabajo rápidamente.",
+      "Decides ignorar el conflicto y concentrarte únicamente en tus tareas para no involucrarte en problemas ajenos.",
+      "Asumes las tareas que ellos no están haciendo para asegurar que el proyecto se entregue a tiempo, sin decirles nada."
+    ]
+  },
+  {
+    num: 22,
+    text: "Tienes una lista de tareas pendientes por terminar antes del final del día. De repente, tu jefe te pide que redactes un informe urgente que le solicitó la gerencia para dentro de una hora. ¿Cómo reaccionas?",
+    options: [
+      "Dejas todo lo que estás haciendo y comienzas el informe de inmediato, aunque tus otras tareas se retrasen y afecten a otros departamentos.",
+      "Le dices a tu jefe que estás muy ocupado y que no puedes aceptar más trabajo en este momento.",
+      "Revisas tus tareas actuales, evalúas cuáles pueden esperar y confirmas con tu jefe si el nuevo informe tiene mayor prioridad que tus compromisos previos.",
+      "Aceptas el informe, pero lo haces rápido y con errores para poder terminar a tiempo tus otras obligaciones."
+    ]
+  },
+  {
+    num: 23,
+    text: "Un cliente llama muy molesto porque el software que le vendió tu empresa no está funcionando como se esperaba. El error no es tu culpa, sino del equipo técnico. ¿Cómo manejas la llamada?",
+    options: [
+      "Escuchas con calma el malestar del cliente, empatizas con su frustración y le aseguras que harás un seguimiento personal con el equipo técnico para darle una solución lo antes posible.",
+      "Le explicas que tú no eres del área técnica y le das el número de soporte para que él mismo llame y explique el problema.",
+      "Le pides que deje de gritar porque tú no tienes la culpa del error y le cuelgas si no cambia su actitud.",
+      "Le prometes que el problema estará resuelto en 10 minutos, aunque no estés seguro de cuánto tiempo le tomará al equipo técnico repararlo."
+    ]
+  }
+];
+
+// ══════════════════════════════════════════════════════
+//  SECCIONES: 4 bloques de 5 + 3 individuales
+// ══════════════════════════════════════════════════════
+const SECTIONS = [
+  { id:'s1', label:'Preguntas 1 – 5',   type:'scale', from:0,  to:4  },
+  { id:'s2', label:'Preguntas 6 – 10',  type:'scale', from:5,  to:9  },
+  { id:'s3', label:'Preguntas 11 – 15', type:'scale', from:10, to:14 },
+  { id:'s4', label:'Preguntas 16 – 20', type:'scale', from:15, to:19 },
+  { id:'s5', label:'Situación 21',      type:'situation', idx:0 },
+  { id:'s6', label:'Situación 22',      type:'situation', idx:1 },
+  { id:'s7', label:'Situación 23',      type:'situation', idx:2 },
+];
+
+// ══════════════════════════════════════════════════════
+//  ESTADO
+// ══════════════════════════════════════════════════════
+let userData     = {};
+let currentSec   = 0;
+let answers      = {}; // key: "q{n}" -> valor
+
+// ══════════════════════════════════════════════════════
+//  PASO 1 — GUARDAR DATOS Y ARRANCAR
+// ══════════════════════════════════════════════════════
+async function submitDatos() {
+  const nombre = document.getElementById('inpNombre').value.trim();
+  const cedula = document.getElementById('inpCedula').value.trim();
+  const edad   = parseInt(document.getElementById('inpEdad').value);
+
+  let ok = true;
+  if (!nombre)                      { showErr('errNombre', true);  ok = false; } else { showErr('errNombre', false); }
+  if (!/^\d{5,12}$/.test(cedula))  { showErr('errCedula', true);  ok = false; } else { showErr('errCedula', false); }
+  if (!edad || edad < 14 || edad > 99) { showErr('errEdad', true); ok = false; } else { showErr('errEdad', false); }
+  if (!ok) return;
+
+  const btn = document.getElementById('btnStart');
+  btn.disabled = true; btn.textContent = 'Guardando...';
+  document.getElementById('loadingOverlay').classList.add('active');
+
+  try {
+    const fd = new FormData();
+    fd.append('nombre', nombre);
+    fd.append('cedula', cedula);
+    fd.append('edad',   edad);
+
+    const res  = await fetch('guardar_participante.php', { method:'POST', body:fd });
+    const data = await res.json();
+
+    if (!data.ok) throw new Error(data.msg);
+
+    userData = { nombre, cedula, edad };
+    initTest();
+
+  } catch(e) {
+    alert('Error al guardar: ' + e.message);
+    btn.disabled = false;
+    btn.textContent = 'Comenzar test →';
+  } finally {
+    document.getElementById('loadingOverlay').classList.remove('active');
+  }
+}
+
+function showErr(id, show) {
+  document.getElementById(id).style.display = show ? 'block' : 'none';
+}
+
+// ══════════════════════════════════════════════════════
+//  CONSTRUIR TEST
+// ══════════════════════════════════════════════════════
+function initTest() {
+  // Sidebar info
+  document.getElementById('sideNombre').textContent = userData.nombre;
+  document.getElementById('sideCedula').textContent = 'CC ' + userData.cedula;
+
+  buildNav();
+  buildSections();
+  updateProgress();
+
+  showPage('page-test');
+  showSection(0);
+}
+
+function buildNav() {
+  const nav = document.getElementById('sectionNav');
+  nav.innerHTML = '';
+  SECTIONS.forEach((sec, i) => {
+    const div = document.createElement('div');
+    div.className = 'section-nav-item';
+    div.id = 'nav-' + i;
+    div.innerHTML = `<div class="section-nav-dot"></div><span>${sec.label}</span>`;
+    nav.appendChild(div);
+  });
+}
+
+function buildSections() {
+  const main = document.getElementById('testMain');
+  main.innerHTML = '';
+
+  SECTIONS.forEach((sec, si) => {
+    const section = document.createElement('div');
+    section.className = 'test-section';
+    section.id = 'section-' + si;
+
+    let html = '';
+
+    // Header
+    const isLast = si === SECTIONS.length - 1;
+    html += `
+      <div class="section-header">
+        <div class="section-tag">// Sección ${si + 1} de ${SECTIONS.length}</div>
+        <div class="section-title">${sec.label}</div>
+        <div class="section-desc">${sec.type === 'scale' ? 'Selecciona POCO, MEDIO o MUCHO según tu nivel de facilidad o preferencia.' : 'Lee la situación con atención y elige la opción que mejor describe tu reacción.'}</div>
+      </div>`;
+
+    // Questions
+    if (sec.type === 'scale') {
+      for (let qi = sec.from; qi <= sec.to; qi++) {
+        const qNum = qi + 1;
+        html += buildScaleCard(qNum, SCALE_QS[qi]);
+      }
+    } else {
+      const sq = SITUATION_QS[sec.idx];
+      html += buildSituationCard(sq);
+    }
+
+    // Footer nav
+    html += `
+      <div class="section-footer">
+        <span class="unanswered-hint" id="hint-${si}">⚠ Responde todas las preguntas para continuar.</span>
+        ${si > 0 ? `<button class="btn-prev" onclick="prevSection()">← Anterior</button>` : ''}
+        <button class="btn-next-sec" id="btnNext-${si}" onclick="nextSection(${si})">
+          ${isLast ? '✓ Finalizar test' : 'Siguiente sección →'}
+        </button>
+      </div>`;
+
+    section.innerHTML = html;
+    main.appendChild(section);
+  });
+}
+
+function buildScaleCard(num, text) {
+  return `
+    <div class="question-card" id="qcard-${num}">
+      <div class="q-header">
+        <div class="q-num">${num}</div>
+        <div class="q-text">${text}</div>
+      </div>
+      <div class="scale-options">
+        <div class="scale-btn poco"  onclick="selectScale(${num},'POCO')">POCO</div>
+        <div class="scale-btn medio" onclick="selectScale(${num},'MEDIO')">MEDIO</div>
+        <div class="scale-btn mucho" onclick="selectScale(${num},'MUCHO')">MUCHO</div>
+      </div>
+      <div class="scale-bar"><div class="scale-fill" id="sbar-${num}"></div></div>
+    </div>`;
+}
+
+function buildSituationCard(sq) {
+  const letters = ['A','B','C','D'];
+  let opts = '';
+  sq.options.forEach((opt, i) => {
+    opts += `
+      <button class="option-btn" id="opt-${sq.num}-${i}" onclick="selectOption(${sq.num},${i})">
+        <div class="option-letter">${letters[i]}</div>
+        <div class="option-text">${opt}</div>
+      </button>`;
+  });
+  return `
+    <div class="situation-card" id="qcard-s${sq.num}">
+      <div class="situation-header">
+        <div class="situation-num">Situación ${sq.num}</div>
+        <div class="situation-text">${sq.text}</div>
+      </div>
+      <div class="situation-options">${opts}</div>
+    </div>`;
+}
+
+// ══════════════════════════════════════════════════════
+//  RESPUESTAS
+// ══════════════════════════════════════════════════════
+function selectScale(num, val) {
+  answers['q' + num] = val;
+
+  // Visual
+  const card = document.getElementById('qcard-' + num);
+  card.classList.add('answered');
+  card.querySelectorAll('.scale-btn').forEach(b => b.classList.remove('selected'));
+  card.querySelector('.' + val.toLowerCase()).classList.add('selected');
+
+  // Barra
+  const bar = document.getElementById('sbar-' + num);
+  const pcts = { POCO: '33%', MEDIO: '66%', MUCHO: '100%' };
+  const cols = { POCO: '#ff6b6b', MEDIO: '#ffb800', MUCHO: '#00c48c' };
+  bar.style.width      = pcts[val];
+  bar.style.background = cols[val];
+
+  updateProgress();
+}
+
+function selectOption(num, idx) {
+  answers['s' + num] = idx;
+
+  // Visual
+  document.querySelectorAll(`[id^="opt-${num}-"]`).forEach((b, i) => {
+    b.classList.toggle('selected', i === idx);
+  });
+  document.getElementById('qcard-s' + num).classList.add('answered');
+  updateProgress();
+}
+
+// ══════════════════════════════════════════════════════
+//  PROGRESO
+// ══════════════════════════════════════════════════════
+function updateProgress() {
+  const total = SCALE_QS.length + SITUATION_QS.length; // 23
+  const done  = Object.keys(answers).length;
+  const pct   = Math.round((done / total) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressPct').textContent  = pct + '%';
+}
+
+// ══════════════════════════════════════════════════════
+//  NAVEGACIÓN ENTRE SECCIONES
+// ══════════════════════════════════════════════════════
+function showSection(idx) {
+  document.querySelectorAll('.test-section').forEach(s => s.classList.remove('active'));
+  document.getElementById('section-' + idx).classList.add('active');
+
+  // Scroll top
+  document.getElementById('testMain').scrollTo({ top: 0, behavior: 'smooth' });
+
+  // Nav sidebar
+  document.querySelectorAll('.section-nav-item').forEach((el, i) => {
+    el.className = 'section-nav-item' + (i < idx ? ' done' : i === idx ? ' active' : '');
+  });
+
+  currentSec = idx;
+}
+
+function nextSection(si) {
+  // Validar que todas las preguntas de la sección estén respondidas
+  const sec = SECTIONS[si];
+  let missing = false;
+
+  if (sec.type === 'scale') {
+    for (let qi = sec.from; qi <= sec.to; qi++) {
+      if (!answers['q' + (qi + 1)]) { missing = true; break; }
+    }
+  } else {
+    if (answers['s' + SITUATION_QS[sec.idx].num] === undefined) missing = true;
+  }
+
+  const hint = document.getElementById('hint-' + si);
+  if (missing) {
+    hint.style.display = 'block';
+    // Scroll a la primera sin responder
+    scrollToFirstUnanswered(sec);
+    return;
+  }
+  hint.style.display = 'none';
+
+  if (si < SECTIONS.length - 1) {
+    showSection(si + 1);
+  } else {
+    // Fin del test
+    finishTest();
+  }
+}
+
+function prevSection() {
+  if (currentSec > 0) showSection(currentSec - 1);
+}
+
+function scrollToFirstUnanswered(sec) {
+  let el = null;
+  if (sec.type === 'scale') {
+    for (let qi = sec.from; qi <= sec.to; qi++) {
+      if (!answers['q' + (qi + 1)]) {
+        el = document.getElementById('qcard-' + (qi + 1)); break;
+      }
+    }
+  } else {
+    const num = SITUATION_QS[sec.idx].num;
+    if (answers['s' + num] === undefined) el = document.getElementById('qcard-s' + num);
+  }
+  if (el) el.scrollIntoView({ behavior:'smooth', block:'center' });
+}
+
+// ══════════════════════════════════════════════════════
+//  FINAL
+// ══════════════════════════════════════════════════════
+function finishTest() {
+  document.getElementById('finalNombre').textContent  = userData.nombre;
+  document.getElementById('finalDetalle').textContent =
+    'CC ' + userData.cedula + ' · ' + userData.edad + ' años';
+  showPage('page-final');
+}
+
+// ══════════════════════════════════════════════════════
+//  UTILS
+// ══════════════════════════════════════════════════════
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const el = document.getElementById(id);
+  el.classList.add('active');
+  el.style.animation = 'none'; el.offsetHeight; el.style.animation = '';
+}
+</script>
+</body>
+</html>
